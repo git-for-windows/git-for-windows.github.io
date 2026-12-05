@@ -92,6 +92,25 @@ There are several methods for working around these problems:
  * Modify the shortcut for Git Bash to run `bash` directly without `mintty` so it uses the default console host and configure it for "Quick Edit", reasonable size and scroll-back and suitable unicode font. You'll still have to live with the other quirks of console host.
  * Install and use [ConEmu](https://conemu.github.io/).
 
+## Why did Git Bash change a URL path passed to a Windows program?
+
+Git Bash converts arguments that look like Unix paths when it starts a native
+Windows program. For example, a bare URL path such as `/demo/route` can arrive
+as `C:/Program Files/Git/demo/route`, even if you quote the argument.
+
+Set `MSYS2_ARG_CONV_EXCL` for the command to keep arguments with the given
+prefix unchanged. The example uses Node.js for Windows to print both arguments.
+
+```bash
+MSYS2_ARG_CONV_EXCL=/demo/route node.exe -p 'JSON.stringify(process.argv.slice(1))' -- '/demo/route' '/tmp/fixture.txt'
+```
+
+The first argument remains `/demo/route`. Git Bash still converts the second
+to a Windows file path. To disable conversion for every argument to a command, set
+`MSYS_NO_PATHCONV=1` for that command. See the
+[MSYS2 path conversion documentation](https://www.msys2.org/docs/filesystem-paths/#automatic-unix-windows-path-conversion)
+for more on prefix matching.
+
 ## I get errors trying to check out files with long path names.
 Windows file paths are by default limited to 260 characters. Some repositories may have committed files which contain paths longer than the limit. By default, *Git for Windows* does not support long paths, and will print errors when trying to perform any operation on a long file name. Set the configuration property `core.longpaths` to true to allow certain Git operations to properly handle these files. See [this wiki page](./git-cannot-create-a-file-or-directory-with-a-long-path.html) for more information.
 
